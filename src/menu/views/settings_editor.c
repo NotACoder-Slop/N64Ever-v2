@@ -44,8 +44,6 @@ static char lbl_bgm[24];
 static char lbl_splash[20];
 static char lbl_bg_image[26];
 static char lbl_custom_files[30];
-static char lbl_saves_use[24];
-static char lbl_saves_show[26];
 static char lbl_save_files[22];
 static char lbl_cheat_files[22];
 static char lbl_pal60[20];
@@ -67,8 +65,6 @@ static void update_settings_labels(menu_t *menu) {
     snprintf(lbl_splash,      sizeof(lbl_splash),      "Boot Splash: %s",      on_off(menu->settings.splash_enabled));
     snprintf(lbl_bg_image,    sizeof(lbl_bg_image),    "Custom Splash: %s", on_off(menu->settings.custom_splash_enabled));
     snprintf(lbl_custom_files,sizeof(lbl_custom_files), "Use Custom Files: %s", on_off(menu->settings.use_custom_files));
-    snprintf(lbl_saves_use,   sizeof(lbl_saves_use),   "Use Saves Folder: %s", on_off(menu->settings.use_saves_folder));
-    snprintf(lbl_saves_show,  sizeof(lbl_saves_show),  "Show Saves Folder: %s",on_off(menu->settings.show_saves_folder));
     snprintf(lbl_save_files,  sizeof(lbl_save_files),  "Show Save Files: %s",  on_off(menu->settings.show_save_files));
     snprintf(lbl_cheat_files, sizeof(lbl_cheat_files), "Show Cheat Files: %s", on_off(menu->settings.show_cheat_files));
     snprintf(lbl_pal60,       sizeof(lbl_pal60),       "PAL60 Mode: %s",       on_off(menu->settings.pal60_enabled));
@@ -262,19 +258,6 @@ static void cycle_ss_timer(menu_t *menu, void *arg) {
     settings_save(&menu->settings);
     update_settings_labels(menu);
 }
-static void toggle_saves_use(menu_t *menu, void *arg) {
-    settings_action_fired = true;
-    menu->settings.use_saves_folder = !menu->settings.use_saves_folder;
-    settings_save(&menu->settings);
-    update_settings_labels(menu);
-}
-static void toggle_saves_show(menu_t *menu, void *arg) {
-    settings_action_fired = true;
-    menu->settings.show_saves_folder = !menu->settings.show_saves_folder;
-    settings_save(&menu->settings);
-    menu->browser.reload = true;
-    update_settings_labels(menu);
-}
 static void toggle_save_files(menu_t *menu, void *arg) {
     settings_action_fired = true;
     menu->settings.show_save_files = !menu->settings.show_save_files;
@@ -461,8 +444,6 @@ static component_context_menu_t options_context_menu = { .list = {
     { .text = lbl_splash,      .action = toggle_splash      },
     { .text = lbl_bg_image,    .action = toggle_bg_image    },
     { .text = lbl_custom_files, .action = toggle_custom_files },
-    { .text = lbl_saves_use,   .action = toggle_saves_use   },
-    { .text = lbl_saves_show,  .action = toggle_saves_show  },
     { .text = lbl_save_files,  .action = toggle_save_files  },
     { .text = lbl_cheat_files, .action = toggle_cheat_files },
     { .text = lbl_pal60,       .action = toggle_pal60       },

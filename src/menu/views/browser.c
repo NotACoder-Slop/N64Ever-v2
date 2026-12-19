@@ -251,15 +251,6 @@ static bool load_directory (menu_t *menu) {
             path_pop(path);
         }
 
-        if (!menu->settings.show_saves_folder) {
-            path_push(path, info.d_name);
-            // Skip the "saves" directory if it is hidden (this is case sensitive)
-            if (strcmp(info.d_name, SAVE_DIRECTORY_NAME) == 0) {
-                hide = true;
-            }
-            path_pop(path);
-        }
-
         if (!menu->settings.show_save_files) {
             path_push(path, info.d_name);
             // Skip save files if they are hidden (this is case sensitive)
