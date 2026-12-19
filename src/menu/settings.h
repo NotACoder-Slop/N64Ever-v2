@@ -51,11 +51,7 @@ typedef struct {
     /** @brief Folder holding 64DD discs, for the grid "Link disc" picker ("" = unset) */
     char *disc_folder;
 
-    /** @brief Put saves into separate directory */
-    bool use_saves_folder;
 
-    /** @brief Show saves folder in file browser */ 
-    bool show_saves_folder;
 
     /** @brief Show save files in file browser */
     bool show_save_files;

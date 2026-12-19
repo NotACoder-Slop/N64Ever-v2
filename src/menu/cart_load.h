@@ -12,8 +12,12 @@
 #include "menu_state.h"
 #include "rom_info.h"
 
-#ifndef SAVE_DIRECTORY_NAME
-#define SAVE_DIRECTORY_NAME "saves"
+/** @brief EverDrive 64 save folder: <SD root>/ED64/SAVE (D:\ED64\SAVE on Windows). */
+#ifndef ED64_SAVE_DIRECTORY
+#define ED64_SAVE_DIRECTORY    "ED64"
+#endif
+#ifndef ED64_SAVE_SUBDIRECTORY
+#define ED64_SAVE_SUBDIRECTORY "SAVE"
 #endif
 
 /** @brief Cart load state enumeration. */

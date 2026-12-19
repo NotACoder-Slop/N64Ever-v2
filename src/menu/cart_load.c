@@ -30,18 +30,41 @@ static bool is_64dd_connected (void) {
 }
 
 /**
- * @brief Create the saves subdirectory.
- * 
- * @param path Pointer to the path structure.
- * @return true if an error occurred, false otherwise.
+ * @brief Build the EverDrive 64 save file path for a ROM: <SD root>/ED64/SAVE/<ROM name>.sav
+ *
+ * Saves never go next to the ROM and there is no "saves" subfolder.
+ * @param menu Pointer to the menu structure (for the SD card prefix).
+ * @param rom_path Path to the ROM (or emulator game) on the SD card.
+ * @param create_folders Create the ED64 and SAVE folders when they are missing.
+ * @return path_t* New path to the save file, or NULL if a folder couldn't be created.
  */
-static bool create_saves_subdirectory (path_t *path) {
-    path_t *save_folder_path = path_clone(path);
-    path_pop(save_folder_path);
-    path_push(save_folder_path, SAVE_DIRECTORY_NAME);
-    bool error = directory_create(path_get(save_folder_path));
-    path_free(save_folder_path);
-    return error;
+static path_t *ed64_save_path_for_rom (menu_t *menu, path_t *rom_path, bool create_folders) {
+    path_t *save_path = path_init(menu->storage_prefix, ED64_SAVE_DIRECTORY);
+    if (create_folders && directory_create(path_get(save_path))) {
+        path_free(save_path);
+        return NULL;
+    }
+
+    path_push(save_path, ED64_SAVE_SUBDIRECTORY);
+    if (create_folders && directory_create(path_get(save_path))) {
+        path_free(save_path);
+        return NULL;
+    }
+
+    char *rom_name = path_last_get(rom_path);
+    char *ext = strrchr(rom_name, '.');
+    size_t base_length = ((ext != NULL) && (ext != rom_name)) ? (size_t) (ext - rom_name) : strlen(rom_name);
+    char *save_name = malloc(base_length + sizeof(".sav"));
+    if (save_name == NULL) {
+        path_free(save_path);
+        return NULL;
+    }
+    memcpy(save_name, rom_name, base_length);
+    strcpy(save_name + base_length, ".sav");
+    path_push(save_path, save_name);
+    free(save_name);
+
+    return save_path;
 }
 
 /**
@@ -82,7 +105,7 @@ char *cart_load_convert_error_message (cart_load_err_t err) {
         case CART_LOAD_ERR_EMU_NOT_FOUND: return "Required emulator file was not found";
         case CART_LOAD_ERR_EMU_LOAD_FAIL: return "Error occurred during emulator ROM loading";
         case CART_LOAD_ERR_EMU_ROM_LOAD_FAIL: return "Error occurred during emulated ROM loading";
-        case CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL: return "Couldn't create saves subdirectory";
+        case CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL: return "Couldn't create ED64 SAVE folder";
         case CART_LOAD_ERR_EXP_PAK_NOT_FOUND: return "Mandatory Expansion Pak accessory was not found";
         case CART_LOAD_ERR_FUNCTION_NOT_SUPPORTED: return "Your flashcart doesn't support required functionality";
         default: return "Unknown error [CART_LOAD]";
@@ -108,14 +131,12 @@ cart_load_err_t cart_load_n64_rom_and_save (menu_t *menu, flashcart_progress_cal
         return CART_LOAD_ERR_ROM_LOAD_FAIL;
     }
 
-    path_ext_replace(path, "sav");
-    if (menu->settings.use_saves_folder) {
-        if ((save_type != FLASHCART_SAVE_TYPE_NONE) && create_saves_subdirectory(path)) {
-            path_free(path);
-            return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
-        }
-        path_push_subdir(path, SAVE_DIRECTORY_NAME);
+    path_t *save_path = ed64_save_path_for_rom(menu, path, save_type != FLASHCART_SAVE_TYPE_NONE);
+    path_free(path);
+    if (save_path == NULL) {
+        return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
     }
+    path = save_path;
 
     menu->flashcart_err = flashcart_load_save(path_get(path), save_type);
     if (menu->flashcart_err != FLASHCART_OK) {
@@ -280,14 +301,12 @@ cart_load_err_t cart_load_emulator (menu_t *menu, cart_load_emu_type_t emu_type,
         return CART_LOAD_ERR_EMU_ROM_LOAD_FAIL;
     }
 
-    path_ext_replace(path, "sav");
-    if (menu->settings.use_saves_folder) {
-        if ((save_type != FLASHCART_SAVE_TYPE_NONE) && create_saves_subdirectory(path)) {
-            path_free(path);
-            return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
-        }
-        path_push_subdir(path, SAVE_DIRECTORY_NAME);
+    path_t *save_path = ed64_save_path_for_rom(menu, path, save_type != FLASHCART_SAVE_TYPE_NONE);
+    path_free(path);
+    if (save_path == NULL) {
+        return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
     }
+    path = save_path;
 
     menu->flashcart_err = flashcart_load_save(path_get(path), save_type);
     if (menu->flashcart_err != FLASHCART_OK) {
