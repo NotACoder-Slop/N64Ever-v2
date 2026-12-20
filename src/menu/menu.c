@@ -112,6 +112,13 @@ static void menu_init (boot_params_t *boot_params) {
     if (sm_flashcart()->kind == SM_FLASHCART_NONE) {
         menu->flashcart_err = SM_LAUNCH_WRONG_CARTRIDGE;
         menu->next_mode = MENU_MODE_FAULT;
+    } else {
+        /* Mounts the SD card. Without this, sd:/ cannot be opened and the browser fails. */
+        char init_error[128] = "";
+        if (!sm_flashcart()->init(init_error, sizeof(init_error))) {
+            menu->flashcart_err = SM_LAUNCH_IO_ERROR;
+            menu->next_mode = MENU_MODE_FAULT;
+        }
     }
     bt_flash = get_ticks_ms();
 
