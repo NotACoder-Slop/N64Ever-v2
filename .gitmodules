@@ -1,7 +1,7 @@
 [submodule "libdragon"]
 	path = libdragon
 	url = https://github.com/DragonMinded/libdragon
-	branch = preview
+	branch = trunk
 	ignore = dirty
 [submodule "src/libs/libspng"]
 	path = src/libs/libspng
