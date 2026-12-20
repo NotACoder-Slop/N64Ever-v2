@@ -388,14 +388,18 @@ static flashcart_err_t ed64_vseries_load_save (char *save_path) {
         return FLASHCART_OK;
     }
 
+    /* A failed restore must not stop the game from starting. The game still runs
+       without its save, and nothing is armed for write-back. */
     buf = malloc(size);
     if (buf == NULL) {
-        return FLASHCART_ERR_LOAD;
+        debugf("[SAVE] restore skipped: out of memory\n");
+        return FLASHCART_OK;
     }
 
     if (f_open(&fil, strip_fs_prefix(save_path), FA_READ) != FR_OK) {
         free(buf);
-        return FLASHCART_ERR_LOAD;
+        debugf("[SAVE] restore skipped: cannot open %s\n", save_path);
+        return FLASHCART_OK;
     }
     if (((size_t) f_size(&fil) != size) || (f_read(&fil, buf, size, &br) != FR_OK) || (br != size)) {
         err = FLASHCART_ERR_LOAD;
@@ -406,10 +410,12 @@ static flashcart_err_t ed64_vseries_load_save (char *save_path) {
         err = ed2_write_save_to_cart(current_save_type, buf, size);
     }
     free(buf);
-    if (err == FLASHCART_OK) {
-        ed2_arm_writeback(save_path);
+    if (err != FLASHCART_OK) {
+        debugf("[SAVE] restore skipped: save could not be put on the cart\n");
+        return FLASHCART_OK;
     }
-    return err;
+    ed2_arm_writeback(save_path);
+    return FLASHCART_OK;
 }
 
 static flashcart_err_t ed64_vseries_set_save_type (flashcart_save_type_t save_type) {
