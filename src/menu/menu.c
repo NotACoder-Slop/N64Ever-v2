@@ -318,8 +318,6 @@ static void menu_deinit (menu_t *menu) {
     rtc_close();
     timer_close();
     joypad_close();
-
-    flashcart_deinit();
 }
 
 /**
