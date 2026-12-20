@@ -8,7 +8,6 @@
 #include <libdragon.h>
 #include "cart_load.h"
 #include "path.h"
-#include "bgm.h"
 
 /* Card-relative path ("ROMS/x.z64") from a browser path ("sd:/ROMS/x.z64"). */
 static const char *card_relative (const char *path) {
@@ -30,8 +29,6 @@ static void launch_progress (uint32_t loaded_kib, uint32_t total_kib, void *cont
 }
 
 static cart_load_err_t run_launch (menu_t *menu, const char *relative_path, cart_load_progress_t progress) {
-    /* Stop background music before the game loads, as the reference does in ui.c launch_from_card. */
-    bgm_stop();
     menu->flashcart_err = launch_prepare(relative_path);
     if (menu->flashcart_err != SM_LAUNCH_OK) {
         return CART_LOAD_ERR_ROM_LOAD_FAIL;
