@@ -91,6 +91,7 @@ static void migrate_legacy_layout (const char *prefix) {
 static void menu_init (boot_params_t *boot_params) {
     menu = calloc(1, sizeof(menu_t));
     assert(menu != NULL);
+    menu->storage_prefix = "sd:/";
 
     /* Boot timing: get_ticks_ms() counts from CPU-reset-release, so these phase
        deltas cover menu_init only -- they deliberately EXCLUDE the SC64's pre-CPU
