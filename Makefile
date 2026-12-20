@@ -36,7 +36,9 @@ SRCS = \
 	saves/flashcart_x7.c \
 	saves/history.c \
 	saves/launch.c \
+	saves/launch_policy.c \
 	saves/pro/flashcart_pro.c \
+	saves/pro/everdrive.c \
 	saves/pro/pro_fs.c \
 	saves/pro/pro_pi.c \
 	saves/rom_boot.c \
