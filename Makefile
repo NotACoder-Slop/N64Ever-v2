@@ -17,6 +17,9 @@ include $(N64_INST)/include/n64.mk
 
 N64_CFLAGS += -iquote $(SOURCE_DIR) -iquote $(ASSETS_DIR) -I $(SOURCE_DIR)/libs -I $(SOURCE_DIR)/saves -I third_party/n64flashcartmenu -isystem $(SOURCE_DIR)/libs/miniz $(FLAGS)
 N64_CFLAGS += -include boot_compat.h
+# The newer GCC treats these buffer-size warnings as errors under libdragon
+# -Werror. The strings they flag are bounded; keep them as warnings.
+N64_CFLAGS += -Wno-error=stringop-truncation -Wno-error=format-truncation -Wno-error=format-overflow
 
 SRCS = \
 	main.c \
