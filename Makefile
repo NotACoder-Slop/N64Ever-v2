@@ -19,22 +19,37 @@ N64_ROM_RTC = 1
 N64_ROM_REGIONFREE = 1
 N64_ROM_REGION = E
 
-N64_CFLAGS += -iquote $(SOURCE_DIR) -iquote $(ASSETS_DIR) -I $(SOURCE_DIR)/libs -isystem $(SOURCE_DIR)/libs/miniz -flto=auto $(FLAGS)
+N64_CFLAGS += -iquote $(SOURCE_DIR) -iquote $(ASSETS_DIR) -I $(SOURCE_DIR)/libs -I $(SOURCE_DIR)/saves -I third_party/n64flashcartmenu -isystem $(SOURCE_DIR)/libs/miniz -flto=auto $(FLAGS)
 
 SRCS = \
 	main.c \
-	boot/boot.c \
-	boot/cheats.c \
-	boot/cic.c \
-	boot/reboot.S \
-	flashcart/64drive/64drive_ll.c \
-	flashcart/64drive/64drive.c \
-	flashcart/flashcart_utils.c \
-	flashcart/ed64/ed64_vseries.c \
-	flashcart/ed64/ed64_xseries.c \
-	flashcart/flashcart.c \
-	flashcart/sc64/sc64_ll.c \
-	flashcart/sc64/sc64.c \
+	../third_party/n64flashcartmenu/boot/boot.c \
+	../third_party/n64flashcartmenu/boot/cheats.c \
+	../third_party/n64flashcartmenu/boot/cic.c \
+	../third_party/n64flashcartmenu/boot/reboot.S \
+	saves/cheat_pack.c \
+	saves/cheats.c \
+	saves/cheats_io.c \
+	saves/ed64_registry.c \
+	saves/flashcart.c \
+	saves/flashcart_ed2.c \
+	saves/flashcart_x7.c \
+	saves/history.c \
+	saves/launch.c \
+	saves/pro/flashcart_pro.c \
+	saves/pro/pro_fs.c \
+	saves/pro/pro_pi.c \
+	saves/rom_boot.c \
+	saves/rom_checksum.c \
+	saves/rom_db.c \
+	saves/rom_load.c \
+	saves/save_io.c \
+	saves/save_slots.c \
+	saves/save_sync.c \
+	saves/save_type.c \
+	saves/x7_probe.c \
+	saves/x7_rtc.c \
+	saves/x7_save_reg.c \
 	libs/libspng/spng/spng.c \
 	libs/miniz/miniz_tdef.c \
 	libs/miniz/miniz_tinfl.c \
