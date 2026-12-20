@@ -5,6 +5,9 @@
 #include "../sound.h"
 #include "../ui_components/constants.h"
 #include "boot/boot.h"
+#include "launch.h"
+#include "save_slots.h"
+#include "save_type.h"
 #include "utils/fs.h"
 #include "views.h"
 #include <string.h>
@@ -171,12 +174,33 @@ static void set_cic_type (menu_t *menu, void *arg) {
     menu->browser.reload = true;
 }
 
+/* Same store and cycle as the reference card: the override goes into SLOTS.TXT
+   (sm_type_set) and is applied to the next launch (launch_apply_save_override).
+   Value 0 = the game's own type; 1..7 = save type 0..6, plus one. */
+static unsigned save_type_override_value (rom_save_type_t save_type) {
+    switch (save_type) {
+        case SAVE_TYPE_NONE:            return SM_SAVE_OFF + 1u;
+        case SAVE_TYPE_EEPROM_4KBIT:    return SM_SAVE_EEP4K + 1u;
+        case SAVE_TYPE_EEPROM_16KBIT:   return SM_SAVE_EEP16K + 1u;
+        case SAVE_TYPE_SRAM_256KBIT:    return SM_SAVE_SRM32K + 1u;
+        case SAVE_TYPE_SRAM_BANKED:     return SM_SAVE_SRM96K + 1u;
+        case SAVE_TYPE_SRAM_1MBIT:      return SM_SAVE_SRM128K + 1u;
+        case SAVE_TYPE_FLASHRAM_1MBIT:
+        case SAVE_TYPE_FLASHRAM_PKST2:  return SM_SAVE_FLASH + 1u;
+        default:                        return 0u; /* Automatic */
+    }
+}
+
 static void set_save_type (menu_t *menu, void *arg) {
     rom_save_type_t save_type = (rom_save_type_t) (arg);
-    rom_err_t err = rom_config_override_save_type(menu->load.rom_path, &menu->load.rom_info, save_type);
-    if (err != ROM_OK) {
-        menu_show_error(menu, convert_error_message(err));
+    unsigned value = save_type_override_value(save_type);
+    if (!sm_type_set(path_get(menu->load.rom_path), value)) {
+        menu_show_error(menu, "Save type not changed: the card could not be written");
+        return;
     }
+    launch_apply_save_override(value);
+    menu->load.rom_info.boot_override.save = (save_type != SAVE_TYPE_AUTOMATIC);
+    menu->load.rom_info.boot_override.save_type = save_type;
     menu->browser.reload = true;
 }
 
