@@ -6,21 +6,14 @@ static void draw (menu_t *menu, surface_t *d) {
 
     rdpq_clear(RGBA32(0x7F, 0x00, 0x00, 0xFF));
 
-    const char *firmware_message = (
-        "Minimum supported firmware versions:\n"
-        "64drive: 2.05+\n"
-        "EverDrive-64: ???+\n"
-        "SummerCart64: 2.17.0+"
-    );
-
     ui_components_messagebox_draw(
         "UNRECOVERABLE ERROR\n"
         "\n"
         "%s\n"
         "\n"
         "%s",
-        flashcart_convert_error_message(menu->flashcart_err),
-        (menu->flashcart_err == FLASHCART_ERR_OUTDATED) ? firmware_message : ""
+        launch_result_message(menu->flashcart_err),
+        ""
     );
 
     rdpq_detach_show();

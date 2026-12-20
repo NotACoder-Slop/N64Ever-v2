@@ -29,16 +29,16 @@ static void draw (menu_t *menu, surface_t *d) {
 static void deinit (menu_t *menu) {
     menu->error_message = NULL;
     menu->error_return_mode = MENU_MODE_NONE;
-    menu->flashcart_err = FLASHCART_OK;
+    menu->flashcart_err = SM_LAUNCH_OK;
 }
 
 
 void view_error_init (menu_t *menu) {
-    if (menu->flashcart_err != FLASHCART_OK) {
+    if (menu->flashcart_err != SM_LAUNCH_OK) {
         debugf(
             "Flashcart error [%d]: %s\n",
             menu->flashcart_err,
-            flashcart_convert_error_message(menu->flashcart_err)
+            launch_result_message(menu->flashcart_err)
         );
     }
 }

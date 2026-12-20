@@ -8,7 +8,7 @@
 #define CART_LOAD_H__
 
 #include "disk_info.h"
-#include "flashcart/flashcart.h"
+#include "launch.h"
 #include "menu_state.h"
 #include "rom_info.h"
 
@@ -19,6 +19,9 @@
 #ifndef ED64_SAVE_SUBDIRECTORY
 #define ED64_SAVE_SUBDIRECTORY "SAVE"
 #endif
+
+/** @brief Load progress callback: fraction 0.0 to 1.0. */
+typedef void (*cart_load_progress_t)(float progress);
 
 /** @brief Cart load state enumeration. */
 typedef enum {
@@ -83,7 +86,7 @@ char *cart_load_convert_error_message(cart_load_err_t err);
  * @param progress Callback function for progress updates.
  * @return cart_load_err_t Error code.
  */
-cart_load_err_t cart_load_n64_rom_and_save(menu_t *menu, flashcart_progress_callback_t progress);
+cart_load_err_t cart_load_n64_rom_and_save(menu_t *menu, cart_load_progress_t progress);
 
 /**
  * @brief Load the 64DD IPL (BIOS) and disk.
@@ -92,7 +95,7 @@ cart_load_err_t cart_load_n64_rom_and_save(menu_t *menu, flashcart_progress_call
  * @param progress Callback function for progress updates.
  * @return cart_load_err_t Error code.
  */
-cart_load_err_t cart_load_64dd_ipl_and_disks(menu_t *menu, flashcart_progress_callback_t progress);
+cart_load_err_t cart_load_64dd_ipl_and_disks(menu_t *menu, cart_load_progress_t progress);
 
 /**
  * @brief Load an emulator and its ROM.
@@ -102,6 +105,6 @@ cart_load_err_t cart_load_64dd_ipl_and_disks(menu_t *menu, flashcart_progress_ca
  * @param progress Callback function for progress updates.
  * @return cart_load_err_t Error code.
  */
-cart_load_err_t cart_load_emulator(menu_t *menu, cart_load_emu_type_t emu_type, flashcart_progress_callback_t progress);
+cart_load_err_t cart_load_emulator(menu_t *menu, cart_load_emu_type_t emu_type, cart_load_progress_t progress);
 
 #endif /* CART_LOAD_H__ */

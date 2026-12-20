@@ -1,6 +1,6 @@
 #include "views.h"
 #include "../sound.h"
-#include <libcart/cart.h>
+#include "flashcart.h"
 
 
 static inline const char *format_boolean_type (bool bool_value) {
@@ -8,28 +8,17 @@ static inline const char *format_boolean_type (bool bool_value) {
 }
 
 static const char *format_cart_type () {
-    switch (cart_type) {
-        case CART_CI:
-            return "64drive";
-
-        case CART_EDX:
-            return "Series X EverDrive-64";
-
-        case CART_ED:
-            return "Series V EverDrive-64";
-
-        case CART_SC:
-            return "SummerCart64";
-
-        default:        // Probably emulator
-            return "Emulator?";
-    }
+    return sm_flashcart()->name;
 }
 
 static const char *format_cart_version () {
-    flashcart_firmware_version_t version = flashcart_get_firmware_version();
-    static char buffer[16];
-    snprintf(buffer, sizeof(buffer), "%u.%u.%lu", version.major, version.minor, version.revision);
+    static char buffer[128];
+    const sm_flashcart_t *cart = sm_flashcart();
+    if (cart->describe) {
+        cart->describe(buffer, sizeof(buffer));
+    } else {
+        buffer[0] = '\0';
+    }
     return buffer;
 }
 
@@ -53,26 +42,9 @@ static void draw (menu_t *menu, surface_t *d) {
         "Flashcart Information\n"
         "\n"
         "Type: %s\n"
-        "Firmware: %s\n"
-        "\n"
-        "Virtual 64DD:     %s\n"
-        "Real Time Clock:  %s\n"
-        "USB Debugging:    %s\n"
-        "Automatic CIC:    %s\n"
-        "Region Detection: %s\n"
-        "Save Writeback:   %s\n"
-        "Auto F/W Updates: %s\n"
-        "Fast ROM Reboots: %s",
+        "Firmware: %s",
         format_cart_type(),
-        format_cart_version(),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_64DD)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_RTC)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_USB)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_AUTO_CIC)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_AUTO_REGION)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_SAVE_WRITEBACK)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_BIOS_UPDATE_FROM_MENU)),
-        format_boolean_type(flashcart_has_feature(FLASHCART_FEATURE_ROM_REBOOT_FAST))
+        format_cart_version()
     );
 
     rdpq_detach_show();

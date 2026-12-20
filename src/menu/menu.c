@@ -14,7 +14,8 @@
 #include "actions.h"
 #include "bgm.h"
 #include "boot/boot.h"
-#include "flashcart/flashcart.h"
+#include "launch.h"
+#include "flashcart.h"
 #include "fonts.h"
 #include "hdmi.h"
 #include "menu_state.h"
@@ -105,8 +106,10 @@ static void menu_init (boot_params_t *boot_params) {
     menu->mode = MENU_MODE_NONE;
     menu->next_mode = MENU_MODE_STARTUP;
 
-    menu->flashcart_err = flashcart_init(&menu->storage_prefix);
-    if (menu->flashcart_err != FLASHCART_OK) {
+    sm_flashcart_detect();
+    menu->flashcart_err = SM_LAUNCH_OK;
+    if (sm_flashcart()->kind == SM_FLASHCART_NONE) {
+        menu->flashcart_err = SM_LAUNCH_WRONG_CARTRIDGE;
         menu->next_mode = MENU_MODE_FAULT;
     }
     bt_flash = get_ticks_ms();

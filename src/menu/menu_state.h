@@ -14,7 +14,7 @@
 
 #include "boot/boot.h"
 #include "disk_info.h"
-#include "flashcart/flashcart.h"
+#include "launch.h"
 #include "path.h"
 #include "rom_info.h"
 #include "settings.h"
@@ -103,7 +103,7 @@ typedef struct {
     char *error_message;
     /** @brief Where the error view returns on dismiss (MENU_MODE_NONE = default Files). */
     menu_mode_t error_return_mode;
-    flashcart_err_t flashcart_err;
+    sm_launch_result_t flashcart_err;
 
     time_t current_time;
 
