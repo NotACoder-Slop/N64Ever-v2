@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 #include "cheats.h"
-#include "cic.h"      /* the vendored boot code's CIC detector, pure C */
+#include "boot/cic.h"      /* the vendored boot code's CIC detector, pure C */
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
