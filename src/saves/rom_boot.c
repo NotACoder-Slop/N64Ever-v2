@@ -2,7 +2,7 @@
 #include "rom_boot.h"
 
 #ifdef __mips__
-#include "boot.h"
+#include "boot/boot.h"
 #include <libdragon.h>
 
 void sm_rom_boot(sm_rom_boot_hook at_point_of_no_return, bool from_64dd, const uint32_t *cheats) {
