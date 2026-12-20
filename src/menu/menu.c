@@ -118,6 +118,10 @@ static void menu_init (boot_params_t *boot_params) {
         if (!sm_flashcart()->init(init_error, sizeof(init_error))) {
             menu->flashcart_err = SM_LAUNCH_IO_ERROR;
             menu->next_mode = MENU_MODE_FAULT;
+        } else {
+            /* Copies the last game's save from the cartridge back to ED64/SAVE on the card. */
+            sm_save_sync_report_t sync_report;
+            sm_flashcart()->save_sync_flush(&sync_report);
         }
     }
     bt_flash = get_ticks_ms();
